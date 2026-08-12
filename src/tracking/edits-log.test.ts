@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from 'bun:test'
 import { mkdirSync, rmSync, readFileSync, writeFileSync, existsSync, chmodSync } from 'node:fs'
+import { execSync } from 'node:child_process'
 import { join } from 'node:path'
 import * as os from 'node:os'
 
@@ -133,8 +134,7 @@ describe('appendEdit silent failure', () => {
 
 describe('toGitRelative', () => {
   it('converts absolute path under git root to relative', () => {
-    // Use the actual project root for this test
-    const projectRoot = '/data/projects/kata-wm'
+    const projectRoot = execSync('git rev-parse --show-toplevel', { encoding: 'utf-8' }).trim()
     const abs = join(projectRoot, 'src', 'tracking', 'edits-log.ts')
     const rel = toGitRelative(abs)
     expect(rel).toBe('src/tracking/edits-log.ts')
