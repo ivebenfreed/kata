@@ -21,26 +21,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
 
       - name: Install dependencies
-        run: npm ci
-
-      - name: Build kata
-        run: npm run build
+        run: bun install
 
       - name: Run eval suite
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         run: |
           if [ -n "${{ inputs.scenario }}" ]; then
-            npm run eval -- --scenario=${{ inputs.scenario }} --json > eval-results.json
+            bun run eval -- --scenario=${{ inputs.scenario }} --json > eval-results.json
           else
-            npm run eval -- --json > eval-results.json
+            bun run eval -- --json > eval-results.json
           fi
 
       - name: Upload eval results
